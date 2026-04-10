@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Savodxonlik Testi</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-hover: #3a0ca3;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #2b2d42;
+            --text-light: #8d99ae;
+            --success: #4cc9f0;
+            --danger: #e63946;
+            --correct-bg: #d1fae5;
+            --correct-border: #10b981;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin: 20px;
+            position: relative;
+        }
+
+        /* Boshlang'ich va Natija ekranlari */
+        .screen {
+            display: none;
+            padding: 40px 30px;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .logo-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+            color: var(--text-dark);
+        }
+
+        p {
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Test ekrani */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background-color: #fff;
+            border-bottom: 1px solid #edf2f4;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .score-live {
+            font-weight: bold;
+            color: var(--text-light);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #edf2f4;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            padding: 30px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #edf2f4;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background-color: #f1f5f9;
+        }
+
+        .option.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: #065f46;
+        }
+
+        .option.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong-border);
+            color: #991b1b;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+        }
+
+        .next-btn {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            border: 8px solid var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin: 0 auto 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <div class="logo-icon">💻</div>
+        <h1>Kompyuter Savodxonligi</h1>
+        <p>Qurilmalar va parametrlar bo'yicha bilimlaringizni sinab ko'ring. Barcha 20 ta savolga e'tibor bilan javob bering!</p>
+        <button class="btn" onclick="startQuiz()">Testni Boshlash</button>
+    </div>
+
+    <div id="quiz-screen" class="screen" style="padding: 0;">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+        <div class="quiz-header">
+            <div class="question-number" id="q-number">1 / 20</div>
+            <div class="score-live">Ball: <span id="live-score">0</span></div>
+        </div>
+        <div class="question-container">
+            <div class="question-text" id="question">Savol matni shu yerda chiqadi?</div>
+            <div class="options" id="options">
+                </div>
+            <button class="btn next-btn" id="next-btn" onclick="nextQuestion()">Keyingi savol</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="logo-icon" id="result-icon">🏆</div>
+        <h2>Test Yakunlandi!</h2>
+        <div class="result-circle"><span id="final-score">0</span> / 20</div>
+        <p id="result-message">Natijangiz matni...</p>
+        <button class="btn" onclick="location.reload()">Qaytadan urinish</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Kompyuterning 'miyasi' deb qaysi qurilmaga aytiladi va uning asosiy vazifasi nima?",
+            options: [
+                "RAM – ma'lumotlarni saqlash uchun",
+                "Videokarta – tasvirni chizish uchun",
+                "Protsessor (CPU) – ma'lumotlarni hisoblash va qayta ishlash uchun",
+                "Qattiq disk (HDD) – dasturlarni arxivlash uchun"
+            ],
+            correct: 2
+        },
+        {
+            question: "Bir vaqtning o'zida brauzerda ko'plab oynalarni ochib, qotmasdan ishlash uchun kompyuterning qaysi parametri yuqori bo'lishi kerak?",
+            options: [
+                "Protsessor avlodi",
+                "Tezkor xotira (RAM) hajmi",
+                "Ekran yangilanish tezligi (Hz)",
+                "Doimiy xotira (SSD) hajmi"
+            ],
+            correct: 1
+        },
+        {
+            question: "Quyidagilardan qaysi biri axborotni o'qish va yozish tezligi bo'yicha qolganlaridan ustun turadi?",
+            options: ["HDD (Hard Disk Drive)", "DVD-ROM", "Flash Drive", "SSD (Solid State Drive)"],
+            correct: 3
+        },
+        {
+            question: "Mashhur 'HP' (Hewlett-Packard) noutbuklar brendi qaysi davlatda tashkil etilgan?",
+            options: ["Xitoy", "AQSh", "Yaponiya", "Janubiy Koreya"],
+            correct: 1
+        },
+        {
+            question: "Intel protsessorlarining oxiridagi 'U' harfi qanday ma'noni anglatadi?",
+            options: [
+                "Razgon qilsa bo'ladigan yuqori samaradorlikka ega",
+                "Noutbuklar uchun to'laqonli kuchli protsessor",
+                "Noutbuklar uchun kam tok iste'mol qiladigan, ofis va o'rtacha ish uchun",
+                "O'zini ichki videokartasiga ega bo'lmagan protsessor"
+            ],
+            correct: 2
+        },
+        {
+            question: "AMD Ryzen protsessorlarida 'G' harfining ma'nosi nima?",
+            options: [
+                "O'zining videokartasiga ega protsessor",
+                "Past haroratda ishlaydigan kuchsiz protsessor",
+                "Yuqori chastotadagi o'yin protsessori",
+                "Faqat serverlar uchun mo'ljallangan protsessor"
+            ],
+            correct: 0
+        },
+        {
+            question: "Intel protsessoridagi 'K' harfi qanday xususiyatni bildiradi?",
+            options: [
+                "Noutbuklar uchun max past haroratda ishlaydi",
+                "Razgon qilsa bo'ladigan yuqori samaradorlikka ega protsessor",
+                "X oilasi, Core oilasidan boshqa soketga ega",
+                "O'zini ichki videokartasiga ega bo'lmagan protsessor"
+            ],
+            correct: 1
+        },
+        {
+            question: "Arxitektura (Revit/AutoCAD) va 3D dizayn dasturlarida ishlash uchun noutbukda asosan qaysi komponentlarning kuchli bo'lishi talab etiladi?",
+            options: [
+                "Yengil vazn va chiroyli dizayn",
+                "Kuchli diskret videokarta va ko'p RAM (16/32GB)",
+                "Katta hajmli HDD xotira va optik disk",
+                "Faqat eng so'nggi avlod protsessor va oddiy ekran"
+            ],
+            correct: 1
+        },
+        {
+            question: "Intel protsessorlaridagi 'F' harfi nimani anglatadi?",
+            options: [
+                "O'zini ichki videokartasiga ega bo'lmagan protsessor",
+                "Noutbuklar uchun to'laqonli kuchli protsessor",
+                "Razgon qilinadigan kuchli protsessor",
+                "Intel Iris X grafikaga ega protsessor"
+            ],
+            correct: 0
+        },
+        {
+            question: "AMD noutbuk protsessorlaridagi 'HX' harfi qanday ma'noni anglatadi?",
+            options: [
+                "Past haroratda ishlaydigan kuchli bo'lmagan protsessor",
+                "O'rtacha kuchdagi protsessor, asosan ofis ishlari uchun",
+                "Razgon qilsa bo'ladigan yuqori samardorlikka ega",
+                "Noutbuklar uchun to'laqonli kuchli protsessor, razgon qilinadigan"
+            ],
+            correct: 3
+        },
+        {
+            question: "Noutbukda uzoq vaqt matn terish va o'qish jarayonida ko'zni charchatmaslik uchun ekranning qaysi matrisali turini tanlagan ma'qul?",
+            options: ["TN matrisa", "OLED matrisa", "IPS matrisa", "TFT matrisa"],
+            correct: 2
+        },
+        {
+            question: "Hozirda jahon bozorida yetakchilardan bo'lgan 'Lenovo' brendi dastlab qaysi davlatda tashkil topgan?",
+            options: ["Tayvan", "Xitoy", "AQSh", "Germaniya"],
+            correct: 1
+        },
+        {
+            question: "Intel protsessorlarida 'H' harfi noutbuklarda nima vazifani anglatadi?",
+            options: [
+                "Noutbuklar uchun to'laqonli protsessor, U seriyadan ancha kuchli",
+                "Noutbuklar uchun max past haroratda ishlaydigan kuchsiz",
+                "Intel NUC uchun mo'ljallangan",
+                "4 va undan yuqori yadrli ofis protsessori"
+            ],
+            correct: 0
+        },
+        {
+            question: "Hozirgi kunda kompyuterlarda qo'llanilayotgan eng tezkor va zamonaviy operativ xotira (RAM) avlodi qaysi?",
+            options: ["DDR3", "DDR4", "DDR5", "LPDDR2"],
+            correct: 2
+        },
+        {
+            question: "Mashhur 'ASUS' va 'Acer' noutbuk kompaniyalari qaysi davlatga tegishli?",
+            options: ["Yaponiya", "Xitoy", "Tayvan", "Malayziya"],
+            correct: 2
+        },
+        {
+            question: "AMD protsessorlaridagi 'U' harfi qanday xususiyatni bildiradi?",
+            options: [
+                "Noutbuklar uchun kam tok yeydigan o'rtacha kuchdagi protsessor",
+                "Razgon qilsa bo'ladigan yuqori samardorlikka ega",
+                "Xuddi H seriya kabi faqat past haroratda ishlaydi",
+                "O'zining videokartasiga ega bo'lmagan protsessor"
+            ],
+            correct: 0
+        },
+        {
+            question: "O'yinlar o'ynashda tasvirning uzilishlarsiz, ravon harakatlanishi uchun ekranning qaysi parametriga e'tibor berish kerak?",
+            options: [
+                "Ekran o'lchami (15.6 dyuym)",
+                "Yangilanish tezligi (masalan 144Hz yoki 165Hz)",
+                "Ekran qoplamasi",
+                "Kamera ruxsati"
+            ],
+            correct: 1
+        },
+        {
+            question: "Intel protsessorlaridagi 'HQ' harfi nimani anglatadi?",
+            options: [
+                "Razgon qilsa bo'ladigan va ichki videokartasi yo'q",
+                "Past haroratda ishlaydigan va o'rtacha kuchga ega",
+                "Noutbuklar uchun to'laqonli kuchli protsessor, 4+ yadrli",
+                "Diskret videokartaga ega bo'lgan protsessor"
+            ],
+            correct: 2
+        },
+        {
+            question: "Faqat Word, Excel dasturlarida ishlash va kino ko'rish uchun noutbuk olayotgan insonga qaysi parametrlar optimal yechim bo'ladi?",
+            options: [
+                "Core i7 (H), 32GB RAM, RTX 4060",
+                "Core i3 (U), 8GB RAM, ichki videokarta",
+                "Ryzen 9, 16GB RAM, RX 7600",
+                "Core i9, 64GB RAM, 2TB HDD"
+            ],
+            correct: 1
+        },
+        {
+            question: "Yuqori unumdorlik talab qiluvchi dasturlarda kompyuter tezligini pasaytirib yubormasligi (trotling) uchun nima muhim?",
+            options: [
+                "Dinamiklar sadosi",
+                "Ikkitali va kuchaytirilgan sovutish tizimi",
+                "Barmoq izi skaneri",
+                "Klaviatura yoritgichi"
+            ],
+            correct: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const nextBtn = document.getElementById('next-btn');
+    const qNumberEl = document.getElementById('q-number');
+    const progressEl = document.getElementById('progress');
+    const liveScoreEl = document.getElementById('live-score');
+
+    function startQuiz() {
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = questions[currentQuestionIndex];
+        questionEl.innerText = currentQuestion.question;
+        qNumberEl.innerText = `${currentQuestionIndex + 1} / ${questions.length}`;
+        progressEl.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('div');
+            button.innerText = option;
+            button.classList.add('option');
+            button.addEventListener('click', () => selectAnswer(button, index));
+            optionsEl.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextBtn.style.display = 'none';
+        while (optionsEl.firstChild) {
+            optionsEl.removeChild(optionsEl.firstChild);
+        }
+    }
+
+    function selectAnswer(selectedButton, selectedIndex) {
+        const correctIndex = questions[currentQuestionIndex].correct;
+        const isCorrect = selectedIndex === correctIndex;
+
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            score++;
+            liveScoreEl.innerText = score;
+        } else {
+            selectedButton.classList.add('wrong');
+            // To'g'ri javobni yashil qilib ko'rsatib qo'yish
+            optionsEl.children[correctIndex].classList.add('correct');
+        }
+
+        // Barcha tugmalarni bosa olmaydigan qilib qo'yish
+        Array.from(optionsEl.children).forEach(button => {
+            button.classList.add('disabled');
+        });
+
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizScreen.classList.remove('active');
+        resultScreen.classList.add('active');
+        
+        document.getElementById('final-score').innerText = score;
+        const msgEl = document.getElementById('result-message');
+        const iconEl = document.getElementById('result-icon');
+
+        if (score >= 17) {
+            msgEl.innerText = "Ajoyib natija! Siz kompyuter tanlash bo'yicha haqiqiy mutaxassissiz.";
+            iconEl.innerText = "🎓";
+        } else if (score >= 12) {
+            msgEl.innerText = "Yaxshi natija. Kompyuter qurilmalari haqida yetarli bilimga egasiz.";
+            iconEl.innerText = "👍";
+        } else {
+            msgEl.innerText = "Yomon emas, lekin hali o'rganadigan narsalar bor. Darslarni qayta ko'rib chiqing!";
+            iconEl.innerText = "📚";
+        }
+    }
+</script>
+
+</body>
+</html>
